@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>DoNhayChuan PRO - SensiLegend Galaxy Ultimate</title>
+    <title>DoNhayChuan PRO - SensiLegend Gaming</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- iOS Web App Capability Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,19 +21,36 @@
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
-            font-family: 'Rajdhani', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            box-sizing: border-box;
         }
         .font-orbitron {
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
         body {
-            background: #030014;
-            color: #ffffff;
+            background-color: #0d0f14;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #f1f5f9;
             overflow-x: hidden;
             min-height: 100vh;
         }
-        
-        /* Background Galaxy Canvas */
+
+        /* Safe Area cho iPhone tai thỏ / Dynamic Island */
+        .safe-main {
+            padding-top: max(16px, env(safe-area-inset-top));
+            padding-bottom: calc(92px + env(safe-area-inset-bottom));
+        }
+        .safe-bottom-bar {
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+
+        /* Giữ ID canvas cho tương thích, không vẽ sao galaxy */
         #galaxy-canvas {
             position: fixed;
             top: 0;
@@ -42,67 +59,172 @@
             height: 100vh;
             z-index: -10;
             pointer-events: none;
+            display: none;
         }
 
-        /* Glassmorphic Cards */
-        .glass-card {
-            background: rgba(15, 12, 41, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 242, 254, 0.25);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(0, 242, 254, 0.05);
+        /* Phân cấp thẻ giao diện Gaming */
+        .game-card {
+            background: #151821;
+            border: 1px solid #262b38;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+        .game-card-device {
+            background: linear-gradient(180deg, #191d28 0%, #151821 100%);
+            border: 1px solid #2d3343;
+            border-left: 3px solid #e11d48;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+        .game-card-data {
+            background: #11141b;
+            border: 1px solid #232834;
+            border-radius: 10px;
+        }
+        .game-card-promo {
+            background: linear-gradient(135deg, rgba(225, 29, 72, 0.1) 0%, rgba(249, 115, 22, 0.08) 100%);
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            border-radius: 10px;
         }
 
-        .glass-modal {
-            background: rgba(10, 8, 28, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 242, 254, 0.4);
-            box-shadow: 0 0 50px rgba(0, 242, 254, 0.25);
+        .game-modal {
+            background: #151821;
+            border: 1px solid #2e3444;
+            border-top: 3px solid #e11d48;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
         }
 
-        /* Neon Glowing */
-        .glow-text-cyan {
-            text-shadow: 0 0 10px rgba(0, 242, 254, 0.8), 0 0 20px rgba(0, 242, 254, 0.4);
+        .game-btn {
+            touch-action: manipulation;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
         }
-        .glow-text-pink {
-            text-shadow: 0 0 10px rgba(255, 0, 127, 0.8), 0 0 20px rgba(255, 0, 127, 0.4);
-        }
-        .glow-border-cyan {
-            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
-        }
-        .glow-border-pink {
-            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        .game-btn:active {
+            transform: scale(0.97);
         }
 
-        /* Custom Scrollbar */
+        .filter-btn {
+            position: relative;
+            background: #101218;
+            border: 1px solid #262b38;
+            color: #94a3b8;
+            border-radius: 8px;
+            touch-action: manipulation;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .filter-btn:active {
+            transform: scale(0.97);
+        }
+        .game-btn-active {
+            background: rgba(225, 29, 72, 0.16) !important;
+            border-color: #e11d48 !important;
+            color: #ffffff !important;
+        }
+        .game-btn-active::after {
+            content: "";
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #e11d48;
+        }
+        .game-issue-active {
+            background: rgba(249, 115, 22, 0.16) !important;
+            border-color: #f97316 !important;
+            color: #ffffff !important;
+        }
+        .game-issue-active::after {
+            content: "✓";
+            position: absolute;
+            top: 4px;
+            right: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        /* Thanh cuộn tối giản */
         ::-webkit-scrollbar {
             width: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(3, 0, 20, 0.8);
+            background: #0d0f14;
         }
         ::-webkit-scrollbar-thumb {
-            background: #00f2fe;
+            background: #2e3444;
             border-radius: 3px;
         }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e11d48;
+        }
 
-        /* Toggle Switch */
-        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(255,255,255,.15); transition: .3s; border-radius: 22px; }
-        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; transition: .3s; border-radius: 50%; }
-        input:checked + .slider { background: linear-gradient(90deg, #00f2fe, #9b51e0); }
-        input:checked + .slider:before { transform: translateX(22px); }
+        /* Công tắc gạt */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #262b38;
+            border: 1px solid #333a4a;
+            transition: .2s ease;
+            border-radius: 999px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background: #cbd5e1;
+            transition: .2s ease;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background: #e11d48;
+            border-color: #e11d48;
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+            background: #ffffff;
+        }
 
         .hidden { display: none !important; }
-        .fullscreen-overlay { position: fixed; inset: 0; background: #030014; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-
-        @keyframes pulse-glow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.85; transform: scale(1.02); }
+        .fullscreen-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #0d0f14;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 24px 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
-        .pulse-btn { animation: pulse-glow 2s infinite; }
+
+        @keyframes subtle-pulse {
+            0%, 100% { border-color: rgba(225, 29, 72, 0.6); }
+            50% { border-color: rgba(249, 115, 22, 0.95); }
+        }
+        .pulse-btn {
+            animation: subtle-pulse 2s infinite;
+        }
     </style>
 </head>
 <body class="relative flex flex-col min-h-screen">
@@ -115,31 +237,37 @@
         <source src="music.mp3" type="audio/mpeg">
     </audio>
 
+    <!-- Toast Thông báo nhanh -->
+    <div id="appToast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[2500] px-4 py-2 rounded-lg bg-[#1e2330] border border-[#2e3444] text-xs font-medium text-white shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+        Đã lưu cấu hình
+    </div>
+
     <!-- BƯỚC 1: MÀN HÌNH CHẠM KÍCH HOẠT -->
     <div id="touchScreen" class="fullscreen-overlay p-4 z-50">
-        <div class="glass-modal max-w-md w-full p-8 rounded-3xl text-center border border-cyan-500/40 glow-border-cyan">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-cyan-500/10 border border-cyan-400 flex items-center justify-center glow-border-cyan">
-                <i class="fa-solid fa-crosshairs text-4xl text-cyan-400 animate-spin" style="animation-duration: 10s;"></i>
+        <div class="game-modal max-w-md w-full p-7 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#101218] border border-[#2e3444] flex items-center justify-center">
+                <i class="fa-solid fa-crosshairs text-3xl text-[#e11d48]"></i>
             </div>
-            <h1 class="font-orbitron text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500 mb-2">
-                DONHAYCHUAN PRO
+            <h1 class="font-orbitron text-2xl font-bold text-white tracking-wide mb-1">
+                DoNhayChuan <span class="text-[#e11d48]">PRO</span>
             </h1>
-            <div class="cursor-pointer text-cyan-300 font-bold text-lg py-4 px-2 tracking-wider pulse-btn bg-cyan-500/10 border border-cyan-400/30 rounded-2xl mb-4 hover:bg-cyan-500/20 transition" onclick="initApp()">
-                ✦ CHẠM ĐỂ KÍCH HOẠT SENSI GALAXY ✦
+            <p class="text-xs text-slate-400 mb-6">Công cụ căn chỉnh độ nhạy & tối ưu cảm ứng cho game thủ</p>
+            <div class="cursor-pointer font-orbitron text-white font-bold text-base py-3.5 px-4 tracking-wide pulse-btn bg-[#e11d48]/15 border border-[#e11d48] rounded-lg mb-4 hover:bg-[#e11d48]/25 game-btn" onclick="initApp()">
+                CHẠM ĐỂ VÀO APP
             </div>
-            <p class="text-xs text-gray-400 tracking-widest uppercase">Môi trường tối ưu sẵn sàng...</p>
+            <p class="text-xs text-slate-500">Sẵn sàng khởi động hệ thống</p>
         </div>
     </div>
 
     <!-- BƯỚC 2: MÀN HÌNH KHÓA NHẬP KEY -->
     <div id="lockScreen" class="fullscreen-overlay hidden p-4 z-50">
-        <div class="glass-modal max-w-md w-full p-8 rounded-3xl text-center border border-purple-500/40">
-            <h1 class="font-orbitron text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 mb-4">
-                SENSILegend
+        <div class="game-modal max-w-md w-full p-7 text-center">
+            <h1 class="font-orbitron text-2xl font-bold text-white tracking-wide mb-2">
+                SENSI<span class="text-[#e11d48]">LEGEND</span>
             </h1>
-            <p class="text-xs text-gray-300 mb-6 uppercase tracking-wider">Hệ thống yêu cầu Key kích hoạt để truy cập</p>
-            <input type="password" id="keyInput" placeholder="Nhập Key kích hoạt..." class="w-full bg-[#060713]/80 border border-purple-500/50 rounded-xl px-4 py-3.5 text-sm text-white text-center focus:outline-none focus:border-cyan-400 mb-4">
-            <button onclick="checkKey()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl font-orbitron font-bold text-sm text-white shadow-lg hover:opacity-90 transition active:scale-95 glow-border-pink">
+            <p class="text-xs text-slate-400 mb-5">Nhập Key kích hoạt để mở khóa bảng điều khiển</p>
+            <input type="password" id="keyInput" onkeydown="if(event.key==='Enter') checkKey()" placeholder="Nhập Key kích hoạt..." class="w-full bg-[#0d0f14] border border-[#2e3444] rounded-lg px-4 py-3 text-sm text-white text-center focus:outline-none focus:border-[#e11d48] mb-4 transition">
+            <button onclick="checkKey()" class="w-full py-3.5 bg-[#e11d48] hover:bg-[#be123c] rounded-lg font-orbitron font-bold text-sm text-white tracking-wide game-btn">
                 KÍCH HOẠT KEY
             </button>
         </div>
@@ -147,44 +275,42 @@
 
     <!-- BƯỚC 2.5: NHẬP TÊN THIẾT BỊ -->
     <div id="deviceInputOverlay" class="fullscreen-overlay hidden p-4 z-50">
-        <div class="glass-modal max-w-md w-full p-8 rounded-3xl text-center border border-cyan-500/40">
-            <h1 class="font-orbitron text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-4">
+        <div class="game-modal max-w-md w-full p-7 text-center">
+            <h1 class="font-orbitron text-2xl font-bold text-white tracking-wide mb-2">
                 NHẬP THIẾT BỊ
             </h1>
-            <p class="text-xs text-gray-300 mb-6 uppercase tracking-wider">Nhập tên dòng máy bạn đang dùng (hỗ trợ Android & iOS từ 2017 đến 2026)</p>
-            <input type="text" id="deviceNameInput" placeholder="VD: iPhone 15 Pro Max, Samsung S24 Ultra..." class="w-full bg-[#060713]/80 border border-cyan-500/50 rounded-xl px-4 py-3.5 text-sm text-white text-center focus:outline-none focus:border-cyan-400 mb-4">
-            <button onclick="analyzeDevice()" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl font-orbitron font-bold text-sm text-white shadow-lg hover:opacity-90 transition active:scale-95 glow-border-cyan">
+            <p class="text-xs text-slate-400 mb-5">Nhập đúng tên dòng máy bạn đang chơi (hỗ trợ Android & iOS từ 2017 đến 2026)</p>
+            <input type="text" id="deviceNameInput" onkeydown="if(event.key==='Enter') analyzeDevice()" placeholder="VD: iPhone 15 Pro Max, Samsung S24 Ultra..." class="w-full bg-[#0d0f14] border border-[#2e3444] rounded-lg px-4 py-3 text-sm text-white text-center focus:outline-none focus:border-[#e11d48] mb-4 transition">
+            <button onclick="analyzeDevice()" class="w-full py-3.5 bg-[#e11d48] hover:bg-[#be123c] rounded-lg font-orbitron font-bold text-sm text-white tracking-wide game-btn">
                 PHÂN TÍCH NGAY
             </button>
         </div>
     </div>
 
     <!-- BƯỚC 3: GIAO DIỆN CHÍNH -->
-    <div id="mainApp" class="hidden relative z-10 flex-1 flex flex-col max-w-2xl w-full mx-auto p-4 md:p-6 pb-24">
+    <div id="mainApp" class="hidden relative z-10 flex-1 flex flex-col max-w-2xl w-full mx-auto px-4 md:px-6 safe-main">
         
         <!-- HEADER -->
-        <header class="flex items-center justify-between py-4 mb-6 border-b border-cyan-500/20">
+        <header class="flex items-center justify-between py-3 px-4 mb-5 bg-[#151821] border border-[#262b38] rounded-xl">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-500 p-[1px]">
-                    <div class="w-full h-full bg-[#0a081c] rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-gamepad text-cyan-400"></i>
-                    </div>
+                <div class="w-10 h-10 rounded-lg bg-[#101218] border border-[#2e3444] flex items-center justify-center">
+                    <i class="fa-solid fa-gamepad text-[#e11d48] text-lg"></i>
                 </div>
                 <div>
-                    <h2 class="font-orbitron text-lg font-bold text-white tracking-wider">DoNhayChuan PRO</h2>
-                    <p class="text-[10px] text-cyan-400 tracking-widest">GALAXY ULTIMATE v3.5</p>
+                    <h2 class="font-orbitron text-base md:text-lg font-bold text-white">DoNhayChuan <span class="text-[#e11d48]">PRO</span></h2>
+                    <p class="text-[11px] text-slate-400">Phiên bản v3.5 · Tối ưu thực chiến</p>
                 </div>
             </div>
 
             <div class="flex items-center space-x-2">
                 <!-- Nút mở hướng dẫn tải cấu hình iOS Mobileconfig -->
-                <button onclick="openIOSModal()" class="px-3 py-1.5 rounded-lg bg-pink-500/20 border border-pink-500/50 text-pink-300 text-xs font-semibold hover:bg-pink-500/30 transition flex items-center space-x-1.5 glow-border-pink">
-                    <i class="fa-brands fa-apple text-sm"></i>
+                <button onclick="openIOSModal()" class="px-3 py-2 rounded-lg bg-[#101218] border border-[#2e3444] hover:border-[#e11d48] text-slate-200 text-xs font-semibold flex items-center space-x-1.5 game-btn">
+                    <i class="fa-brands fa-apple text-sm text-[#f97316]"></i>
                     <span>Tải App iOS</span>
                 </button>
 
                 <!-- Nút nhạc nền -->
-                <button onclick="toggleMusic()" id="musicToggleBtn" class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-cyan-400 hover:text-white transition">
+                <button onclick="toggleMusic()" id="musicToggleBtn" type="button" title="Bật / Tắt nhạc nền" aria-label="Bật hoặc tắt nhạc nền" class="w-9 h-9 rounded-lg bg-[#101218] border border-[#2e3444] hover:border-[#e11d48] flex items-center justify-center text-slate-300 game-btn">
                     <span id="musicIcon">🔇</span>
                 </button>
             </div>
@@ -194,161 +320,209 @@
         <div class="space-y-4">
 
             <!-- Panel 1: Thiết bị -->
-            <div class="glass-card rounded-2xl p-5 border border-cyan-500/30">
-                <div class="font-orbitron text-xs text-cyan-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <span class="w-1 h-3.5 bg-purple-500 rounded-full"></span> 1. Thiết bị đang dùng
+            <div class="game-card-device p-5">
+                <div class="font-orbitron text-xs font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-3.5 bg-[#e11d48] rounded-sm inline-block"></span> 1. Thiết bị đang dùng
                 </div>
-                <div class="flex justify-between items-center mb-3">
-                    <span id="devName" class="font-bold text-white text-sm">---</span>
-                    <span id="devTier" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">---</span>
+                <div class="flex justify-between items-center bg-[#101218] border border-[#262b38] rounded-lg px-3.5 py-2.5 mb-3">
+                    <span id="devName" class="font-semibold text-white text-sm">---</span>
+                    <span id="devTier" class="text-xs font-semibold px-2.5 py-1 rounded bg-[#e11d48]/15 text-[#fb7185] border border-[#e11d48]/30">---</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button class="py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 rounded-xl text-xs font-bold text-cyan-300 transition" onclick="changeDevice()">ĐỔI MÁY</button>
-                    <button class="py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl text-xs font-bold text-white shadow-md transition" onclick="openResult()">XEM KẾT QUẢ AI</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button class="py-2.5 bg-[#101218] hover:bg-[#1e2330] border border-[#2e3444] rounded-lg text-xs font-bold text-slate-200 game-btn" onclick="changeDevice()">ĐỔI MÁY</button>
+                    <button class="py-2.5 bg-[#e11d48] hover:bg-[#be123c] rounded-lg text-xs font-bold text-white game-btn" onclick="openResult()">XEM ĐỘ NHẠY</button>
                 </div>
             </div>
 
             <!-- Panel 2: Phân Tích Thực Chiến -->
-            <div class="glass-card rounded-2xl p-5 border border-cyan-500/30">
-                <div class="font-orbitron text-xs text-cyan-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <span class="w-1 h-3.5 bg-purple-500 rounded-full"></span> 2. Phân Tích Thực Chiến
+            <div class="game-card p-5">
+                <div class="font-orbitron text-xs font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-3.5 bg-[#e11d48] rounded-sm inline-block"></span> 2. Phân Tích Thực Chiến
                 </div>
                 
-                <p class="text-xs text-gray-400 mb-2">Chế độ chơi:</p>
-                <div class="grid grid-cols-2 gap-2 mb-3">
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-mode="sinhton" onclick="setMode('sinhton')">Sinh tồn rank</div>
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-mode="tuchien" onclick="setMode('tuchien')">Tử chiến rank</div>
+                <p class="text-xs text-slate-400 font-medium mb-2">Chế độ chơi:</p>
+                <div class="grid grid-cols-2 gap-2 mb-3.5">
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-mode="sinhton" onclick="setMode('sinhton')">Sinh tồn rank</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-mode="tuchien" onclick="setMode('tuchien')">Tử chiến rank</div>
                 </div>
 
-                <p class="text-xs text-gray-400 mb-2">Phiên bản Game:</p>
-                <div class="grid grid-cols-2 gap-2 mb-3">
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" id="btnFFNormal" onclick="setVer('normal')">Free Fire</div>
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" id="btnFFMax" onclick="setVer('max')">Free Fire MAX</div>
+                <p class="text-xs text-slate-400 font-medium mb-2">Phiên bản Game:</p>
+                <div class="grid grid-cols-2 gap-2 mb-3.5">
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" id="btnFFNormal" onclick="setVer('normal')">Free Fire</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" id="btnFFMax" onclick="setVer('max')">Free Fire MAX</div>
                 </div>
 
-                <p class="text-xs text-gray-400 mb-2">Tình trạng gặp phải (chọn nhiều):</p>
+                <p class="text-xs text-slate-400 font-medium mb-2">Tình trạng gặp phải (chọn nhiều):</p>
                 <div class="grid grid-cols-2 gap-2">
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-val="nangtam" onclick="toggleIssue(this)">Nặng tâm</div>
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-val="lodau" onclick="toggleIssue(this)">Lố đầu</div>
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-val="rungtam" onclick="toggleIssue(this)">Rung tâm</div>
-                    <div class="filter-btn py-2.5 px-3 bg-black/40 border border-white/10 rounded-xl text-center text-xs font-semibold cursor-pointer transition" data-val="lacdan" onclick="toggleIssue(this)">Lạc đạn</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-val="nangtam" onclick="toggleIssue(this)">Nặng tâm</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-val="lodau" onclick="toggleIssue(this)">Lố đầu</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-val="rungtam" onclick="toggleIssue(this)">Rung tâm</div>
+                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-val="lacdan" onclick="toggleIssue(this)">Lạc đạn</div>
                 </div>
             </div>
 
             <!-- Panel 3: Bảng Điều Khiển Tối Ưu Hệ Thống -->
-            <div class="glass-card rounded-2xl p-5 border border-cyan-500/30">
-                <div class="font-orbitron text-xs text-cyan-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <span class="w-1 h-3.5 bg-purple-500 rounded-full"></span> 3. Bảng Điều Khiển Tối Ưu Hệ Thống
+            <div class="game-card p-5">
+                <div class="font-orbitron text-xs font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-3.5 bg-[#e11d48] rounded-sm inline-block"></span> 3. Bảng Điều Khiển Tối Ưu Hệ Thống
                 </div>
-                <div id="toggleList" class="space-y-3"></div>
+                <div id="toggleList" class="divide-y divide-[#262b38]"></div>
             </div>
 
             <!-- Panel 4: Cài Đặt Cảm Ứng Chi Tiết -->
-            <div class="glass-card rounded-2xl p-5 border border-cyan-500/30">
-                <div class="font-orbitron text-xs text-cyan-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                    <span class="w-1 h-3.5 bg-purple-500 rounded-full"></span> 4. Cài Đặt Cảm Ứng Chi Tiết
+            <div class="game-card-data p-5">
+                <div class="font-orbitron text-xs font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <span class="w-1.5 h-3.5 bg-[#f97316] rounded-sm inline-block"></span> 4. Cài Đặt Cảm Ứng Chi Tiết
                 </div>
-                <p id="sec4Note" class="text-[11px] text-gray-400 mb-3 italic">---</p>
-                <div id="sec4List" class="space-y-2 text-xs"></div>
+                <p id="sec4Note" class="text-xs text-slate-400 mb-3">---</p>
+                <div id="sec4List" class="divide-y divide-[#232834] text-xs"></div>
             </div>
 
-            <!-- ZaloPay Box & Launch Game -->
-            <div class="glass-card rounded-2xl p-5 border border-purple-500/40 text-center">
-                <h3 class="font-orbitron text-cyan-400 font-bold text-sm uppercase mb-1">KÍCH HOẠT ĐẶC QUYỀN PRO</h3>
-                <p class="text-xs text-gray-300 mb-2">Mở khóa toàn bộ chức năng ẩn và xóa giới hạn thiết bị.</p>
-                <p class="text-xs font-bold">ZaloPay: <span class="text-cyan-400">0395734228</span> (NGUYEN KHAC HIEU)</p>
-                <p class="text-xs font-bold text-emerald-400 mt-1">Mức phí: 150.000 VND</p>
+            <!-- Box Liên hệ Mua App / File Hỗ Trợ Kéo Tâm qua TikTok -->
+            <div class="game-card-promo p-5 text-center">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#101218] border border-[#2e3444] text-[11px] font-semibold text-[#f97316] mb-2">
+                    <i class="fa-brands fa-tiktok"></i> HỖ TRỢ & NÂNG CẤP
+                </div>
+                <h3 class="font-orbitron text-white font-bold text-sm uppercase mb-1">MUA APP MAKE CODE · FILE HỖ TRỢ KÉO TÂM</h3>
+                <p class="text-xs text-slate-300 mb-3">Liên hệ trực tiếp qua TikTok để được tư vấn và cài đặt trọn bộ:</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <a href="https://www.tiktok.com/@cailonbexiu098" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#101218] border border-[#2e3444] hover:border-[#f97316] text-xs font-bold text-white game-btn">
+                        <i class="fa-brands fa-tiktok text-[#f97316]"></i>
+                        <span>ib TikTok: @cailonbexiu098</span>
+                    </a>
+                    <button type="button" onclick="copyText('@cailonbexiu098', 'Đã sao chép ID TikTok!')" class="px-3 py-2 rounded-lg bg-[#101218] border border-[#2e3444] hover:border-[#e11d48] text-xs font-semibold text-slate-200 game-btn">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy ID
+                    </button>
+                </div>
             </div>
 
-            <button onclick="launchGameProcess()" class="w-full py-4 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-2xl font-orbitron font-bold text-sm text-[#060713] shadow-lg glow-border-cyan hover:brightness-110 transition active:scale-95">
+            <button onclick="launchGameProcess()" class="w-full py-4 bg-gradient-to-r from-[#e11d48] to-[#f97316] rounded-xl font-orbitron font-bold text-sm text-white tracking-wider shadow-lg hover:brightness-110 game-btn">
                 🚀 KHỞI CHẠY GAME NGAY
             </button>
         </div>
 
         <!-- Widget Trạng thái hệ thống nổi -->
-        <div class="mt-6 glass-card rounded-2xl p-4 border border-purple-500/30 text-xs space-y-2">
-            <div class="font-orbitron text-purple-400 font-bold mb-1">📊 THÔNG SỐ HỆ THỐNG THỜI GIAN THỰC</div>
-            <div class="flex justify-between"><span>📶 Ping:</span> <span id="pingValue" class="text-cyan-300 font-bold">Đang đo...</span></div>
-            <div class="flex justify-between"><span>🖥️ Độ phân giải:</span> <span id="resolutionValue" class="text-cyan-300 font-bold">---</span></div>
-            <div class="flex justify-between"><span>🕒 Giờ:</span> <span id="timeValue" class="text-cyan-300 font-bold">---</span></div>
-            <div>
-                <div class="flex justify-between mb-1"><span>⚙️ CPU Load:</span> <span id="cpuValue" class="text-cyan-300 font-bold">---</span></div>
-                <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden"><div id="cpuBar" class="bg-gradient-to-r from-cyan-400 to-purple-500 h-full w-0 transition-all duration-300"></div></div>
+        <div class="mt-6 game-card-data p-4 text-xs space-y-2.5">
+            <div class="font-orbitron text-slate-200 font-bold mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-[#e11d48]"></i> THÔNG SỐ HỆ THỐNG THỜI GIAN THỰC
             </div>
-            <div>
-                <div class="flex justify-between mb-1"><span>💾 RAM Memory:</span> <span id="ramValue" class="text-cyan-300 font-bold">---</span></div>
-                <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden"><div id="ramBar" class="bg-gradient-to-r from-cyan-400 to-purple-500 h-full w-0 transition-all duration-300"></div></div>
+            <div class="flex justify-between py-1 border-b border-[#232834]">
+                <span class="text-slate-400">📶 Ping:</span>
+                <span id="pingValue" class="text-white font-semibold tabular-nums">Đang đo...</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-[#232834]">
+                <span class="text-slate-400">🖥️ Độ phân giải:</span>
+                <span id="resolutionValue" class="text-white font-semibold tabular-nums">---</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-[#232834]">
+                <span class="text-slate-400">🕒 Giờ:</span>
+                <span id="timeValue" class="text-white font-semibold tabular-nums">---</span>
+            </div>
+            <div class="pt-0.5">
+                <div class="flex justify-between mb-1.5">
+                    <span class="text-slate-400">⚙️ CPU Load:</span>
+                    <span id="cpuValue" class="text-white font-semibold tabular-nums">---</span>
+                </div>
+                <div class="w-full bg-[#0d0f14] border border-[#232834] h-2 rounded-full overflow-hidden">
+                    <div id="cpuBar" class="bg-gradient-to-r from-[#e11d48] to-[#f97316] h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+            <div class="pt-0.5">
+                <div class="flex justify-between mb-1.5">
+                    <span class="text-slate-400">💾 RAM Memory:</span>
+                    <span id="ramValue" class="text-white font-semibold tabular-nums">---</span>
+                </div>
+                <div class="w-full bg-[#0d0f14] border border-[#232834] h-2 rounded-full overflow-hidden">
+                    <div id="ramBar" class="bg-gradient-to-r from-[#e11d48] to-[#f97316] h-full w-0 transition-all duration-300"></div>
+                </div>
             </div>
         </div>
 
-        <footer class="mt-8 text-center text-xs text-gray-500">
-            <p>© 2026 DoNhayChuan PRO - SensiLegend Galaxy Ultimate</p>
+        <footer class="mt-8 text-center text-xs text-slate-500">
+            <p>© 2026 DoNhayChuan PRO - SensiLegend Gaming</p>
         </footer>
+
+        <!-- Thanh nút bấm nhanh cố định đáy màn hình -->
+        <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#12151d]/95 border-t border-[#262b38] px-4 pt-2.5 safe-bottom-bar">
+            <div class="max-w-2xl mx-auto grid grid-cols-2 gap-2.5">
+                <button onclick="openResult()" class="py-2.5 bg-[#1b202c] hover:bg-[#242a38] border border-[#2e3444] rounded-lg font-orbitron font-bold text-xs text-white game-btn">
+                    <i class="fa-solid fa-sliders mr-1.5 text-[#f97316]"></i> XEM ĐỘ NHẠY
+                </button>
+                <button onclick="launchGameProcess()" class="py-2.5 bg-[#e11d48] hover:bg-[#be123c] rounded-lg font-orbitron font-bold text-xs text-white game-btn">
+                    <i class="fa-solid fa-play mr-1.5"></i> VÀO GAME NGAY
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL KẾT QUẢ ĐỘ NHẠY -->
-    <div id="resultModal" class="fullscreen-overlay hidden p-4 z-50 bg-[#030014]/95">
-        <div class="glass-modal max-w-md w-full p-6 rounded-3xl border border-cyan-500/50">
-            <h2 class="font-orbitron text-center text-cyan-400 font-bold text-lg mb-1">KẾT QUẢ ĐỘ NHẠY AI</h2>
-            <p class="text-[10px] text-emerald-400 text-center italic mb-4">* Thuật toán Sensi 2.0 (Thang 0 - 200)</p>
+    <div id="resultModal" class="fullscreen-overlay hidden p-4 z-50 bg-[#0d0f14]/95">
+        <div class="game-modal max-w-md w-full p-6">
+            <h2 class="font-orbitron text-center text-white font-bold text-lg mb-1">BẢNG ĐỘ NHẠY CHUẨN</h2>
+            <p class="text-[11px] text-[#f97316] text-center font-medium mb-4">* Thuật toán Sensi 2.0 (Thang 0 - 200)</p>
             
-            <div class="space-y-2 text-xs mb-6">
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Nhìn xung quanh</span><span id="resGeneral" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Ống ngắm Red Dot</span><span id="resReddot" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Ống ngắm 2x</span><span id="res2x" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Ống ngắm 4x</span><span id="res4x" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Ống ngắm Sniper</span><span id="resSniper" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Nút Camera Tự do</span><span id="resCamera" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10"><span>Kích thước Nút bắn</span><span id="resButton" class="text-pink-400 font-bold">0%</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10 hidden" id="androidDPI"><span>DPI Khuyên dùng</span><span id="resDPI" class="text-cyan-400 font-bold">0</span></div>
-                <div class="flex justify-between py-1.5 border-b border-white/10 hidden" id="iosPointerSpeed"><span>Tốc độ con trỏ trượt</span><span id="resPointer" class="text-cyan-400 font-bold">0</span></div>
+            <div class="divide-y divide-[#262b38] text-xs mb-5 bg-[#101218] border border-[#262b38] rounded-lg px-3.5 py-1">
+                <div class="flex justify-between py-2"><span class="text-slate-300">Nhìn xung quanh</span><span id="resGeneral" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Ống ngắm Red Dot</span><span id="resReddot" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Ống ngắm 2x</span><span id="res2x" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Ống ngắm 4x</span><span id="res4x" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Ống ngắm Sniper</span><span id="resSniper" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Nút Camera Tự do</span><span id="resCamera" class="text-[#f97316] font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2"><span class="text-slate-300">Kích thước Nút bắn</span><span id="resButton" class="text-[#e11d48] font-bold tabular-nums">0%</span></div>
+                <div class="flex justify-between py-2 hidden" id="androidDPI"><span class="text-slate-300">DPI Khuyên dùng</span><span id="resDPI" class="text-white font-bold tabular-nums">0</span></div>
+                <div class="flex justify-between py-2 hidden" id="iosPointerSpeed"><span class="text-slate-300">Tốc độ con trỏ trượt</span><span id="resPointer" class="text-white font-bold tabular-nums">0</span></div>
             </div>
 
-            <button onclick="closeResult()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl font-orbitron font-bold text-xs text-white">ĐÓNG</button>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="copySensiResult()" class="py-3 bg-[#101218] hover:bg-[#1e2330] border border-[#2e3444] rounded-lg font-orbitron font-bold text-xs text-slate-200 game-btn">
+                    <i class="fa-regular fa-copy mr-1.5"></i> SAO CHÉP
+                </button>
+                <button onclick="closeResult()" class="py-3 bg-[#e11d48] hover:bg-[#be123c] rounded-lg font-orbitron font-bold text-xs text-white game-btn">ĐÓNG</button>
+            </div>
         </div>
     </div>
 
     <!-- MODAL ROCKET LOADING -->
-    <div id="rocketLoadingModal" class="fullscreen-overlay hidden z-50 bg-[#030014]/95">
-        <div class="relative w-36 h-36 mb-6 flex items-center justify-center">
-            <div class="absolute inset-0 rounded-full border-4 border-white/10 border-t-cyan-400 border-r-purple-500 animate-spin"></div>
+    <div id="rocketLoadingModal" class="fullscreen-overlay hidden z-50 bg-[#0d0f14]/95">
+        <div class="relative w-32 h-32 mb-5 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-4 border-[#262b38] border-t-[#e11d48] border-r-[#f97316] animate-spin"></div>
             <div class="text-4xl">🚀</div>
         </div>
-        <div id="rocketProgressText" class="font-orbitron text-3xl font-bold text-cyan-400 mb-2">0%</div>
-        <div id="rocketProgressDesc" class="text-xs text-gray-400">Đang phân tích thiết bị...</div>
+        <div id="rocketProgressText" class="font-orbitron text-3xl font-bold text-white tabular-nums mb-2">0%</div>
+        <div id="rocketProgressDesc" class="text-xs text-slate-400">Đang phân tích thiết bị...</div>
     </div>
 
     <!-- MODAL HƯỚNG DẪN CÀI ĐẶT IOS MOBILECONFIG -->
-    <div id="ios-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-modal max-w-md w-full p-6 rounded-3xl border border-pink-500/40 relative">
-            <button onclick="closeIOSModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+    <div id="ios-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80">
+        <div class="game-modal max-w-md w-full p-6 relative">
+            <button onclick="closeIOSModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
 
             <div class="text-center mb-5">
-                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-pink-500/10 border border-pink-400/50 flex items-center justify-center glow-border-pink">
-                    <i class="fa-brands fa-apple text-3xl text-pink-400"></i>
+                <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-[#101218] border border-[#2e3444] flex items-center justify-center">
+                    <i class="fa-brands fa-apple text-3xl text-[#f97316]"></i>
                 </div>
                 <h3 class="font-orbitron font-bold text-lg text-white">CÀI ĐẶT APP CHO IPHONE</h3>
-                <p class="text-xs text-gray-300 mt-1">Đưa DoNhayChuan PRO ra màn hình chính dạng App toàn màn hình</p>
+                <p class="text-xs text-slate-400 mt-1">Đưa DoNhayChuan PRO ra màn hình chính dạng App toàn màn hình</p>
             </div>
 
-            <div class="space-y-3 text-xs text-gray-200 mb-6 bg-black/40 p-4 rounded-xl border border-white/5">
+            <div class="space-y-3 text-xs text-slate-200 mb-6 bg-[#101218] p-4 rounded-lg border border-[#262b38]">
                 <div class="flex items-start space-x-3">
-                    <span class="w-5 h-5 rounded-full bg-pink-500/30 text-pink-300 font-bold flex items-center justify-center shrink-0">1</span>
-                    <p>Nhấn nút <strong class="text-pink-300">"Tải File Cấu Hình"</strong> bên dưới. Khi Safari hiện bảng thông báo, chọn <strong class="text-white">Cho phép</strong>.</p>
+                    <span class="w-5 h-5 rounded-full bg-[#e11d48]/20 text-[#fb7185] font-bold flex items-center justify-center shrink-0 tabular-nums">1</span>
+                    <p>Nhấn nút <strong class="text-[#f97316]">"Tải File Cấu Hình"</strong> bên dưới. Khi Safari hiện bảng thông báo, chọn <strong class="text-white">Cho phép</strong>.</p>
                 </div>
                 <div class="flex items-start space-x-3">
-                    <span class="w-5 h-5 rounded-full bg-pink-500/30 text-pink-300 font-bold flex items-center justify-center shrink-0">2</span>
-                    <p>Vào <strong class="text-white">Cài đặt (Settings)</strong> trên iPhone > Chọn mục <strong class="text-pink-300">Đã tải về hồ sơ</strong>.</p>
+                    <span class="w-5 h-5 rounded-full bg-[#e11d48]/20 text-[#fb7185] font-bold flex items-center justify-center shrink-0 tabular-nums">2</span>
+                    <p>Vào <strong class="text-white">Cài đặt (Settings)</strong> trên iPhone > Chọn mục <strong class="text-[#f97316]">Đã tải về hồ sơ</strong>.</p>
                 </div>
                 <div class="flex items-start space-x-3">
-                    <span class="w-5 h-5 rounded-full bg-pink-500/30 text-pink-300 font-bold flex items-center justify-center shrink-0">3</span>
-                    <p>Chọn hồ sơ <strong class="text-white">DoNhayChuan PRO</strong> > Bấm <strong class="text-pink-300">Cài đặt</strong> góc trên bên phải.</p>
+                    <span class="w-5 h-5 rounded-full bg-[#e11d48]/20 text-[#fb7185] font-bold flex items-center justify-center shrink-0 tabular-nums">3</span>
+                    <p>Chọn hồ sơ <strong class="text-white">DoNhayChuan PRO</strong> > Bấm <strong class="text-[#f97316]">Cài đặt</strong> góc trên bên phải.</p>
                 </div>
             </div>
 
-            <button onclick="downloadMobileConfig()" class="w-full py-3.5 bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl font-orbitron font-bold text-center text-xs text-white shadow-lg glow-border-pink hover:opacity-90 transition active:scale-95">
+            <button onclick="downloadMobileConfig()" class="w-full py-3.5 bg-gradient-to-r from-[#e11d48] to-[#f97316] rounded-lg font-orbitron font-bold text-center text-xs text-white shadow-lg hover:brightness-110 game-btn">
                 <i class="fa-solid fa-download mr-2"></i> TẢI FILE CẤU HÌNH MOBILECONFIG
             </button>
         </div>
@@ -356,7 +530,7 @@
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        /* ===== 1. GALAXY CANVAS BACKGROUND ===== */
+        /* ===== 1. CANVAS NỀN (GIỮ ID TƯƠNG THÍCH, KHÔNG VẼ HẠT SAO GALAXY) ===== */
         const canvas = document.getElementById('galaxy-canvas');
         const ctx = canvas.getContext('2d');
 
@@ -366,37 +540,6 @@
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
-
-        const stars = [];
-        for (let i = 0; i < 100; i++) {
-            stars.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                radius: Math.random() * 1.5 + 0.3,
-                color: Math.random() > 0.5 ? '#00f2fe' : '#9b51e0',
-                alpha: Math.random(),
-                speed: Math.random() * 0.02 + 0.005
-            });
-        }
-
-        function drawGalaxy() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            stars.forEach(star => {
-                star.alpha += star.speed;
-                if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
-                ctx.save();
-                ctx.globalAlpha = Math.abs(star.alpha);
-                ctx.beginPath();
-                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = star.color;
-                ctx.shadowBlur = 6;
-                ctx.shadowColor = star.color;
-                ctx.fill();
-                ctx.restore();
-            });
-            requestAnimationFrame(drawGalaxy);
-        }
-        drawGalaxy();
 
         /* ===== 2. LƯU TRẠNG THÁI & HÀM CƠ BẢN ===== */
         const DEF = { device: '', mode: 'sinhton', ver: 'normal', issues: [], tg: {}, music: false };
@@ -408,25 +551,85 @@
         const hide = id => $(id).classList.add('hidden');
         const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = $('appToast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            t.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0');
+            }, 1300);
+        }
+
+        function copyText(text, msg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(msg || 'Đã sao chép!')).catch(() => {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(msg || 'Đã sao chép!');
+            }
+        }
+
         /* ===== 3. NHẠC NỀN & ÂM THANH ===== */
         let isMusicPlaying = false;
         function setMusicUI(on) {
             isMusicPlaying = on;
             $('musicIcon').textContent = on ? '🔊' : '🔇';
+            const btn = $('musicToggleBtn');
+            if (btn) {
+                btn.classList.toggle('border-[#e11d48]', on);
+                btn.classList.toggle('bg-[#e11d48]/20', on);
+                btn.classList.toggle('text-white', on);
+            }
         }
         function toggleMusic() {
             const m = $('bgMusic');
-            if (isMusicPlaying) {
-                m.pause(); setMusicUI(false); S.music = false; save();
+            if (!m) return;
+            if (!m.paused || isMusicPlaying) {
+                m.pause();
+                setMusicUI(false);
+                S.music = false;
+                save();
+                showToast('Đã tắt âm thanh');
             } else {
-                m.play().then(() => { setMusicUI(true); S.music = true; save(); }).catch(() => alert("Hãy đặt file music.mp3 cùng thư mục."));
+                m.muted = false;
+                m.volume = 0.8;
+                const playPromise = m.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        setMusicUI(true);
+                        S.music = true;
+                        save();
+                        showToast('Đã bật âm thanh');
+                    }).catch(() => {
+                        setMusicUI(false);
+                        S.music = false;
+                        save();
+                        alert("Không thể phát nhạc. Hãy đặt file music.mp3 cùng thư mục với file HTML.");
+                    });
+                }
             }
         }
+        $('bgMusic').addEventListener('play', () => setMusicUI(true));
+        $('bgMusic').addEventListener('pause', () => setMusicUI(false));
 
         /* ===== 4. LUỒNG TRUY CẬP 3 BƯỚC ===== */
         function initApp() {
             hide('touchScreen'); show('lockScreen'); $('keyInput').value = '';
-            if (S.music) { $('bgMusic').play().then(() => setMusicUI(true)).catch(() => {}); }
+            if (S.music) {
+                const m = $('bgMusic');
+                m.muted = false;
+                m.play().then(() => setMusicUI(true)).catch(() => setMusicUI(false));
+            }
         }
 
         function checkKey() {
@@ -447,7 +650,7 @@
             const iv = setInterval(() => {
                 p = Math.min(100, p + (fast ? Math.floor(Math.random() * 15) + 8 : 4));
                 $('rocketProgressText').innerText = p + '%';
-                $('rocketProgressDesc').innerText = fast ? (p < 40 ? 'Đang phân tích cấu hình thiết bị...' : p < 80 ? 'Tính toán ma trận độ nhạy...' : 'Hoàn tất thuật toán Sensi 2.0!') : 'Đang khởi chạy game...';
+                $('rocketProgressDesc').innerText = fast ? (p < 40 ? 'Đang phân tích cấu hình thiết bị...' : p < 80 ? 'Đang tính toán độ nhạy phù hợp...' : 'Hoàn tất thuật toán Sensi 2.0!') : 'Đang khởi chạy game...';
                 if (p === 100) { clearInterval(iv); setTimeout(() => { hide('rocketLoadingModal'); done(); }, 400); }
             }, fast ? 150 : 80);
         }
@@ -534,6 +737,25 @@
         }
         function closeResult() { hide('resultModal'); }
 
+        function copySensiResult() {
+            const isAndroid = platformOf(S.device) === 'android';
+            const extra = isAndroid
+                ? `DPI Khuyên dùng: ${$('resDPI').innerText}`
+                : `Tốc độ con trỏ trượt: ${$('resPointer').innerText}`;
+            const txt = [
+                `[DoNhayChuan PRO - ${S.device}]`,
+                `Nhìn xung quanh: ${$('resGeneral').innerText}`,
+                `Red Dot: ${$('resReddot').innerText}`,
+                `Ống ngắm 2x: ${$('res2x').innerText}`,
+                `Ống ngắm 4x: ${$('res4x').innerText}`,
+                `Ống ngắm Sniper: ${$('resSniper').innerText}`,
+                `Camera Tự do: ${$('resCamera').innerText}`,
+                `Nút bắn: ${$('resButton').innerText}`,
+                extra
+            ].join('\n');
+            copyText(txt, 'Đã sao chép bảng độ nhạy!');
+        }
+
         function calcTouch() {
             const perf = getPerformanceLevel(S.device), P = { low: 0, mid: 1, high: 2 }[perf], ios = platformOf(S.device) === 'ios';
             const has = k => S.issues.includes(k), dm = S.mode === 'tuchien', mx = S.ver === 'max', N = has('nangtam'), L = has('lodau'), R = has('rungtam'), A = has('lacdan');
@@ -552,31 +774,32 @@
 
         function renderSec4() {
             $('sec4Note').textContent = 'Số liệu tự động điều chỉnh theo máy, chế độ và triệu chứng thực chiến.';
-            $('sec4List').innerHTML = calcTouch().map(r => `<div class="flex justify-between py-1.5 border-b border-white/5"><span>${r[0]}</span><strong class="text-cyan-400">${r[1]}</strong></div>`).join('');
+            $('sec4List').innerHTML = calcTouch().map(r => `<div class="flex justify-between py-2"><span class="text-slate-300">${r[0]}</span><strong class="text-[#f97316] tabular-nums">${r[1]}</strong></div>`).join('');
         }
 
         /* ===== 7. BỘ LỌC & TOGGLES ===== */
-        function setMode(m) { S.mode = m; save(); renderAll(); }
-        function setVer(v) { S.ver = v; save(); renderAll(); }
+        function setMode(m) { S.mode = m; save(); renderAll(); showToast('Đã cập nhật chế độ'); }
+        function setVer(v) { S.ver = v; save(); renderAll(); showToast('Đã chọn phiên bản game'); }
         function toggleIssue(el) {
             const v = el.getAttribute('data-val');
             S.issues = S.issues.includes(v) ? S.issues.filter(i => i !== v) : S.issues.concat(v);
-            save(); renderAll();
+            save(); renderAll(); showToast('Đã cập nhật phân tích');
         }
 
         const TOGGLES = [['fixrung', 'Fix rung', 0], ['giamlo', 'Giảm lố', 0], ['nhetam', 'Nhẹ tâm', 0], ['damtam', 'Đầm tâm', 1], ['fps', 'Tăng FPS Max', 1], ['camung', 'Tối ưu Cảm ứng', 1], ['ping', 'Tối ưu Mạng (Ping)', 1]];
         function buildToggles() {
-            $('toggleList').innerHTML = TOGGLES.map(t => `<div class="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0"><span class="text-xs">${t[1]} ${t[2] ? '<span class="text-[9px] bg-purple-500 px-1.5 py-0.5 rounded font-bold">PRO</span>' : ''}</span><div class="flex items-center gap-2"><span class="text-xs" id="status-${t[0]}"></span><label class="switch"><input type="checkbox" id="chk-${t[0]}" onchange="toggleSystem('${t[0]}',this)"><span class="slider"></span></label></div></div>`).join('');
+            $('toggleList').innerHTML = TOGGLES.map(t => `<div class="flex justify-between items-center py-2.5"><span class="text-xs font-medium text-slate-200">${t[1]} ${t[2] ? '<span class="text-[10px] bg-[#e11d48] text-white px-1.5 py-0.5 rounded font-bold ml-1">PRO</span>' : ''}</span><div class="flex items-center gap-2.5"><span class="text-[11px] font-bold tabular-nums w-7 text-right" id="status-${t[0]}"></span><label class="switch"><input type="checkbox" id="chk-${t[0]}" onchange="toggleSystem('${t[0]}',this)"><span class="slider"></span></label></div></div>`).join('');
         }
-        function paintToggle(id, on) { const s = $('status-' + id); s.textContent = on ? 'Đã Bật' : 'OFF'; s.style.color = on ? '#00ff88' : '#ff6b6b'; }
-        function toggleSystem(id, cb) { S.tg[id] = cb.checked; paintToggle(id, cb.checked); save(); }
+        function paintToggle(id, on) { const s = $('status-' + id); s.textContent = on ? 'ON' : 'OFF'; s.style.color = on ? '#22c55e' : '#64748b'; }
+        function toggleSystem(id, cb) { S.tg[id] = cb.checked; paintToggle(id, cb.checked); save(); showToast('Đã lưu cấu hình'); }
 
         function renderAll() {
             $('devName').textContent = S.device;
             $('devTier').textContent = TIER[getPerformanceLevel(S.device)] + ' · ' + (platformOf(S.device) === 'ios' ? 'iOS' : 'Android');
-            document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('bg-cyan-500/30', b.dataset.mode === S.mode));
-            $('btnFFNormal').classList.toggle('bg-cyan-500/30', S.ver === 'normal');$('btnFFMax').classList.toggle('bg-cyan-500/30', S.ver === 'max');
-            document.querySelectorAll('[data-val]').forEach(b => b.classList.toggle('bg-red-500/30', S.issues.includes(b.dataset.val)));
+            document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('game-btn-active', b.dataset.mode === S.mode));
+            $('btnFFNormal').classList.toggle('game-btn-active', S.ver === 'normal');
+            $('btnFFMax').classList.toggle('game-btn-active', S.ver === 'max');
+            document.querySelectorAll('[data-val]').forEach(b => b.classList.toggle('game-issue-active', S.issues.includes(b.dataset.val)));
             TOGGLES.forEach(t => { const on = S.tg[t[0]] !== false; $('chk-' + t[0]).checked = on; paintToggle(t[0], on); });
             renderSec4();
         }
@@ -587,8 +810,17 @@
             if (!S.device) { alert("Vui lòng nhập tên máy trước khi khởi chạy."); return; }
             runLoading(false, () => {
                 const max = S.ver === 'max';
+                const ios = platformOf(S.device) === 'ios';
                 location.href = max ? 'freefiremax://' : 'freefire://';
-                setTimeout(() => { location.href = 'https://play.google.com/store/apps/details?id=' + (max ? 'com.dts.freefiremax' : 'com.dts.freefireth'); }, 1500);
+                setTimeout(() => {
+                    if (ios) {
+                        location.href = max
+                            ? 'https://apps.apple.com/vn/app/free-fire-max/id1480516829'
+                            : 'https://apps.apple.com/vn/app/free-fire/id1300146617';
+                    } else {
+                        location.href = 'https://play.google.com/store/apps/details?id=' + (max ? 'com.dts.freefiremax' : 'com.dts.freefireth');
+                    }
+                }, 1500);
             });
         }
 
