@@ -346,12 +346,6 @@
                     <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-mode="tuchien" onclick="setMode('tuchien')">Tử chiến rank</div>
                 </div>
 
-                <p class="text-xs text-slate-400 font-medium mb-2">Phiên bản Game:</p>
-                <div class="grid grid-cols-2 gap-2 mb-3.5">
-                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" id="btnFFNormal" onclick="setVer('normal')">Free Fire</div>
-                    <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" id="btnFFMax" onclick="setVer('max')">Free Fire MAX</div>
-                </div>
-
                 <p class="text-xs text-slate-400 font-medium mb-2">Tình trạng gặp phải (chọn nhiều):</p>
                 <div class="grid grid-cols-2 gap-2">
                     <div class="filter-btn py-2.5 px-3 text-center text-xs font-semibold cursor-pointer" data-val="nangtam" onclick="toggleIssue(this)">Nặng tâm</div>
@@ -542,7 +536,7 @@
         window.addEventListener('resize', resizeCanvas);
 
         /* ===== 2. LƯU TRẠNG THÁI & HÀM CƠ BẢN ===== */
-        const DEF = { device: '', mode: 'sinhton', ver: 'normal', issues: [], tg: {}, music: false };
+        const DEF = { device: '', mode: 'sinhton', issues: [], tg: {}, music: false };
         let S = Object.assign({}, DEF);
         try { const r = JSON.parse(localStorage.getItem('sensiState') || '{}'); S = Object.assign({}, DEF, r); } catch (e) {}
         function save() { try { localStorage.setItem('sensiState', JSON.stringify(S)); } catch (e) {} }
@@ -758,9 +752,9 @@
 
         function calcTouch() {
             const perf = getPerformanceLevel(S.device), P = { low: 0, mid: 1, high: 2 }[perf], ios = platformOf(S.device) === 'ios';
-            const has = k => S.issues.includes(k), dm = S.mode === 'tuchien', mx = S.ver === 'max', N = has('nangtam'), L = has('lodau'), R = has('rungtam'), A = has('lacdan');
+            const has = k => S.issues.includes(k), dm = S.mode === 'tuchien', N = has('nangtam'), L = has('lodau'), R = has('rungtam'), A = has('lacdan');
             const f = v => v.toFixed(2) + ' giây';
-            const mvF = cl((ios ? [85, 75, 65][P] : [80, 70, 60][P]) + (N ? 6 : 0) - (L ? 6 : 0) - (R ? 4 : 0) - (A ? 3 : 0) + (dm ? 4 : 0) - (mx ? 2 : 0), 30, 100);
+            const mvF = cl((ios ? [85, 75, 65][P] : [80, 70, 60][P]) + (N ? 6 : 0) - (L ? 6 : 0) - (R ? 4 : 0) - (A ? 3 : 0) + (dm ? 4 : 0), 30, 100);
             const tolP = cl([25, 35, 45][P] + (R ? 10 : 0) - (dm ? 5 : 0), 10, 70);
             const tolL = tolP <= 30 ? 'Thấp' : tolP <= 45 ? 'Vừa' : 'Cao';
             const rows = [
@@ -779,7 +773,6 @@
 
         /* ===== 7. BỘ LỌC & TOGGLES ===== */
         function setMode(m) { S.mode = m; save(); renderAll(); showToast('Đã cập nhật chế độ'); }
-        function setVer(v) { S.ver = v; save(); renderAll(); showToast('Đã chọn phiên bản game'); }
         function toggleIssue(el) {
             const v = el.getAttribute('data-val');
             S.issues = S.issues.includes(v) ? S.issues.filter(i => i !== v) : S.issues.concat(v);
@@ -797,8 +790,6 @@
             $('devName').textContent = S.device;
             $('devTier').textContent = TIER[getPerformanceLevel(S.device)] + ' · ' + (platformOf(S.device) === 'ios' ? 'iOS' : 'Android');
             document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('game-btn-active', b.dataset.mode === S.mode));
-            $('btnFFNormal').classList.toggle('game-btn-active', S.ver === 'normal');
-            $('btnFFMax').classList.toggle('game-btn-active', S.ver === 'max');
             document.querySelectorAll('[data-val]').forEach(b => b.classList.toggle('game-issue-active', S.issues.includes(b.dataset.val)));
             TOGGLES.forEach(t => { const on = S.tg[t[0]] !== false; $('chk-' + t[0]).checked = on; paintToggle(t[0], on); });
             renderSec4();
@@ -809,16 +800,13 @@
         function launchGameProcess() {
             if (!S.device) { alert("Vui lòng nhập tên máy trước khi khởi chạy."); return; }
             runLoading(false, () => {
-                const max = S.ver === 'max';
                 const ios = platformOf(S.device) === 'ios';
-                location.href = max ? 'freefiremax://' : 'freefire://';
+                location.href = 'freefire://';
                 setTimeout(() => {
                     if (ios) {
-                        location.href = max
-                            ? 'https://apps.apple.com/vn/app/free-fire-max/id1480516829'
-                            : 'https://apps.apple.com/vn/app/free-fire/id1300146617';
+                        location.href = 'https://apps.apple.com/vn/app/free-fire/id1300146617';
                     } else {
-                        location.href = 'https://play.google.com/store/apps/details?id=' + (max ? 'com.dts.freefiremax' : 'com.dts.freefireth');
+                        location.href = 'https://play.google.com/store/apps/details?id=com.dts.freefireth';
                     }
                 }, 1500);
             });
